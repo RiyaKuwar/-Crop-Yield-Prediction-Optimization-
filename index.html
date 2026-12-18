@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crop Yield Prediction & Optimization</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Importing a serif font for the heading to match screenshot -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Chart.js for graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Step 1 & 2: Login / Sign Up -->
+    <div id="welcome-page" class="welcome-container">
+        <div class="welcome-content auth-card">
+            <h2 id="authTitle" class="auth-title">Login</h2>
+            <p id="authSubtitle" class="auth-subtitle">Enter your details to sign in.</p>
+
+            <!-- Login Form -->
+            <form id="loginForm" class="auth-form">
+                <div class="form-group">
+                    <label for="loginEmail">Email</label>
+                    <input type="email" id="loginEmail" placeholder="you@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" placeholder="Enter your password" required>
+                </div>
+                <button type="submit" class="btn-predict auth-btn">Login</button>
+
+                <div class="auth-switch">
+                    <span>Don't have an account?</span>
+                    <button type="button" id="showSignup" class="auth-link">Sign Up</button>
+                </div>
+            </form>
+
+            <!-- Sign Up Form -->
+            <form id="signupForm" class="auth-form hidden">
+                <div class="form-group">
+                    <label for="signupName">Full Name</label>
+                    <input type="text" id="signupName" placeholder="Your name" required>
+                </div>
+                <div class="form-group">
+                    <label for="signupEmail">Email</label>
+                    <input type="email" id="signupEmail" placeholder="you@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="signupPassword">Password</label>
+                    <input type="password" id="signupPassword" placeholder="Create a password" required>
+                </div>
+                <button type="submit" class="btn-predict auth-btn">Sign Up</button>
+
+                <div class="auth-switch">
+                    <span>Already have an account?</span>
+                    <button type="button" id="showLogin" class="auth-link">Login</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Step 3: Welcome / Intro Page (after login or signup) -->
+    <div id="welcome-screen" class="welcome-container hidden">
+        <div class="welcome-content">
+            <h1>Crop Yield Prediction &amp; Optimization</h1>
+            <p>Empowering farmers with data-driven insights. Predict your crop yield and get optimization tips tailored to your climate .</p>
+            <p> This Crop Yield Prediction and Optimization system helps farmers make better agricultural decisions using data and machine learning. 
+                The system analyzes important factors such as rainfall, temperature, crop type, and pesticides to predict the expected crop yield.
+                It also provides optimization suggestions to help farmers choose suitable crops and improve productivity.
+                By using data-driven insights, the platform supports smarter and more efficient farming practices.</p>
+            <button id="continueToAppBtn" class="btn-predict">Get Started</button>
+        </div>
+    </div>
+
+    <div id="main-app" class="main-app-container hidden">
+        <!-- Left Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-leaf"></i>
+                <h2>Crop Dashboard</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" onclick="showDashboard(); return false;">
+                    <i class="fas fa-th-large"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showHistory(); return false;">
+                    <i class="fas fa-history"></i>
+                    <span>History</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showPredictionView(); return false;">
+                    <i class="fas fa-file-alt"></i>
+                    <span>New Prediction</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showOptimizationView(); return false;">
+                    <i class="fas fa-lightbulb"></i>
+                    <span>Optimization</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showCharts(); return false;">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Charts</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showReports(); return false;">
+                    <i class="fas fa-file-alt"></i>
+                    <span>Reports</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showSettings(); return false;">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </a>
+                <a href="#" class="nav-item" onclick="logout(); return false;">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Dashboard View -->
+            <div id="dashboard-view" class="view-content active" style="display: block;">
+                <!-- Header with User Profile -->
+                <div class="dashboard-header">
+                    <div class="header-title">
+                        <i class="fas fa-leaf"></i>
+                        <h1>Farmer Dashboard</h1>
+                    </div>
+                    <div class="user-profile">
+                        <div class="user-avatar">VP</div>
+                        <div class="user-info">
+                            <div class="user-name">Vaishnavi Patil</div>
+                            <div class="user-email">vaishnpatil@farm.com</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Welcome Message & Weather Summary -->
+                <div class="dashboard-welcome">
+                    <div class="welcome-text">
+                        <h2 id="greetingText">Good Morning, Vaishnavi!</h2>
+                        <p>Here's what's happening with your farm today.</p>
+                    </div>
+                    <div class="weather-widget">
+                        <div class="weather-icon">
+                            <i class="fas fa-cloud-sun"></i>
+                        </div>
+                        <div class="weather-details">
+                            <div class="temp">24°C</div>
+                            <div class="condition">Partly Cloudy</div>
+                            <div class="location"><i class="fas fa-map-marker-alt"></i> Nashik, India</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Top Stats Cards -->
+                <div class="dashboard-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-blue"><i class="fas fa-list-check"></i></div>
+                        <div class="stat-content">
+                            <p>Total Predictions</p>
+                            <h3 id="totalPredictions">0</h3>
+                            <span class="stat-trend trend-up"><i class="fas fa-arrow-up"></i> 12%</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon bg-green"><i class="fas fa-seedling"></i></div>
+                        <div class="stat-content">
+                            <p>Best Crop Suggestion</p>
+                            <h3 id="bestCrop">--</h3>
+                            <span class="stat-trend">Optimized</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon bg-yellow"><i class="fas fa-temperature-high"></i></div>
+                        <div class="stat-content">
+                            <p>Avg. Temperature</p>
+                            <h3 id="avgTempStat">24.5°C</h3>
+                            <span class="stat-trend trend-down"><i class="fas fa-arrow-down"></i> 2°C</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon bg-purple"><i class="fas fa-droplet"></i></div>
+                        <div class="stat-content">
+                            <p>Avg. Rainfall</p>
+                            <h3 id="avgRainStat">1200mm</h3>
+                            <span class="stat-trend">Annual</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Middle Row: Recent Predictions -->
+                <div class="dashboard-middle-row">
+                    <!-- Recent Predictions Section -->
+                    <div class="recent-predictions-section">
+                        <div class="section-header">
+                            <div class="section-title">
+                                <i class="fas fa-history"></i>
+                                <h2>Recent Predictions</h2>
+                            </div>
+                            <button class="new-prediction-btn" onclick="showPredictionView(); return false;">
+                                + New Prediction
+                            </button>
+                        </div>
+                        <div id="recentPredictions" class="recent-predictions-list">
+                            <p class="no-data">No predictions yet. Start predicting to see your history here.</p>
+                        </div>
+                    </div>
+
+                    <!-- Mini Chart / Quick Insight -->
+                    <div class="quick-insight-section">
+                        <div class="section-header">
+                            <div class="section-title">
+                                <i class="fas fa-chart-pie"></i>
+                                <h2>Yield Distribution</h2>
+                            </div>
+                        </div>
+                        <div class="mini-chart-container">
+                            <canvas id="miniYieldChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- History View -->
+            <div id="history-view" class="view-content" style="display: none;">
+                <div class="view-header">
+                    <h1>Prediction History</h1>
+                    <p>View and manage all your past crop yield predictions.</p>
+                </div>
+                <div class="card">
+                    <div class="section-header">
+                        <div class="section-title">
+                            <i class="fas fa-history"></i>
+                            <h2>All Predictions</h2>
+                        </div>
+                        <button class="new-prediction-btn" onclick="showPredictionView(); return false;">
+                            + New Prediction
+                        </button>
+                    </div>
+                    <div id="fullHistoryList" class="recent-predictions-list">
+                        <!-- All history items will be injected here -->
+                        <p class="no-data">No history found.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts View -->
+            <div id="charts-view" class="view-content" style="display: none;">
+                <div class="view-header">
+                    <h1>Charts &amp; Graphs</h1>
+                    <p>Visualize yield trends over time and compare crops based on your predictions.</p>
+                </div>
+                <div class="card">
+                    <div class="charts-container">
+                        <div class="chart-wrapper">
+                            <h3>Yield Trends Over Time</h3>
+                            <canvas id="yieldTrendChart"></canvas>
+                        </div>
+                        <div class="chart-wrapper">
+                            <h3>Crop Comparison</h3>
+                            <canvas id="cropComparisonChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Prediction View -->
+            <div id="prediction-view" class="view-content" style="display: none;">
+                <div class="view-header">
+                    <h1>Predict Crop Yield</h1>
+                    <p>Enter location, crop type, and climate data to get an estimated yield in hg/ha (hectogram per hectare).</p>
+                </div>
+                <div class="card">
+            
+                <form id="predictionForm" novalidate>
+                
+                <!-- Section 1 -->
+                <div class="form-section">
+                    <h2 class="section-label">LOCATION & CROP</h2>
+                    <div class="row">
+                        <div class="form-group half">
+                            <label for="area">Area (Country)</label>
+                            <select id="area" required>
+                                <option value="" disabled selected>Select area</option>
+                                <option value="Albania">Albania</option>
+                                <option value="Algeria">Algeria</option>
+                                <option value="Angola">Angola</option>
+                                <option value="Argentina">Argentina</option>
+                                <option value="Armenia">Armenia</option>
+                                <option value="Australia">Australia</option>
+                                <option value="Austria">Austria</option>
+                                <option value="Azerbaijan">Azerbaijan</option>
+                                <option value="Bahamas">Bahamas</option>
+                                <option value="Bahrain">Bahrain</option>
+                                <option value="Bangladesh">Bangladesh</option>
+                                <option value="Belarus">Belarus</option>
+                                <option value="Belgium">Belgium</option>
+                                <option value="Botswana">Botswana</option>
+                                <option value="Brazil">Brazil</option>
+                                <option value="Bulgaria">Bulgaria</option>
+                                <option value="Burkina Faso">Burkina Faso</option>
+                                <option value="Burundi">Burundi</option>
+                                <option value="Cameroon">Cameroon</option>
+                                <option value="Canada">Canada</option>
+                                <option value="Central African Republic">Central African Republic</option>
+                                <option value="Chile">Chile</option>
+                                <option value="China">China</option>
+                                <option value="Colombia">Colombia</option>
+                                <option value="Croatia">Croatia</option>
+                                <option value="Denmark">Denmark</option>
+                                <option value="Dominican Republic">Dominican Republic</option>
+                                <option value="Ecuador">Ecuador</option>
+                                <option value="Egypt">Egypt</option>
+                                <option value="El Salvador">El Salvador</option>
+                                <option value="Eritrea">Eritrea</option>
+                                <option value="Estonia">Estonia</option>
+                                <option value="Finland">Finland</option>
+                                <option value="France">France</option>
+                                <option value="Germany">Germany</option>
+                                <option value="Ghana">Ghana</option>
+                                <option value="Greece">Greece</option>
+                                <option value="Guatemala">Guatemala</option>
+                                <option value="Guinea">Guinea</option>
+                                <option value="Guyana">Guyana</option>
+                                <option value="Haiti">Haiti</option>
+                                <option value="Honduras">Honduras</option>
+                                <option value="Hungary">Hungary</option>
+                                <option value="India">India</option>
+                                <option value="Indonesia">Indonesia</option>
+                                <option value="Iraq">Iraq</option>
+                                <option value="Ireland">Ireland</option>
+                                <option value="Italy">Italy</option>
+                                <option value="Jamaica">Jamaica</option>
+                                <option value="Japan">Japan</option>
+                                <option value="Kazakhstan">Kazakhstan</option>
+                                <option value="Kenya">Kenya</option>
+                                <option value="Latvia">Latvia</option>
+                                <option value="Lebanon">Lebanon</option>
+                                <option value="Lesotho">Lesotho</option>
+                                <option value="Libya">Libya</option>
+                                <option value="Lithuania">Lithuania</option>
+                                <option value="Madagascar">Madagascar</option>
+                                <option value="Malawi">Malawi</option>
+                                <option value="Malaysia">Malaysia</option>
+                                <option value="Mali">Mali</option>
+                                <option value="Mauritania">Mauritania</option>
+                                <option value="Mauritius">Mauritius</option>
+                                <option value="Mexico">Mexico</option>
+                                <option value="Montenegro">Montenegro</option>
+                                <option value="Morocco">Morocco</option>
+                                <option value="Mozambique">Mozambique</option>
+                                <option value="Namibia">Namibia</option>
+                                <option value="Nepal">Nepal</option>
+                                <option value="Netherlands">Netherlands</option>
+                                <option value="New Zealand">New Zealand</option>
+                                <option value="Nicaragua">Nicaragua</option>
+                                <option value="Niger">Niger</option>
+                                <option value="Nigeria">Nigeria</option>
+                                <option value="Norway">Norway</option>
+                                <option value="Pakistan">Pakistan</option>
+                                <option value="Papua New Guinea">Papua New Guinea</option>
+                                <option value="Peru">Peru</option>
+                                <option value="Poland">Poland</option>
+                                <option value="Portugal">Portugal</option>
+                                <option value="Qatar">Qatar</option>
+                                <option value="Romania">Romania</option>
+                                <option value="Russia">Russia</option>
+                                <option value="Rwanda">Rwanda</option>
+                                <option value="Saudi Arabia">Saudi Arabia</option>
+                                <option value="Senegal">Senegal</option>
+                                <option value="Slovenia">Slovenia</option>
+                                <option value="South Africa">South Africa</option>
+                                <option value="Spain">Spain</option>
+                                <option value="Sri Lanka">Sri Lanka</option>
+                                <option value="Sudan">Sudan</option>
+                                <option value="Suriname">Suriname</option>
+                                <option value="Sweden">Sweden</option>
+                                <option value="Switzerland">Switzerland</option>
+                                <option value="Tajikistan">Tajikistan</option>
+                                <option value="Thailand">Thailand</option>
+                                <option value="Tunisia">Tunisia</option>
+                                <option value="Turkey">Turkey</option>
+                                <option value="Uganda">Uganda</option>
+                                <option value="Ukraine">Ukraine</option>
+                                <option value="United Kingdom">United Kingdom</option>
+                                <option value="Uruguay">Uruguay</option>
+                                <option value="USA">USA</option>
+                                <option value="Zambia">Zambia</option>
+                                <option value="Zimbabwe">Zimbabwe</option>
+                            </select>
+                        </div>
+                        <div class="form-group half">
+                            <label for="crop">Crop (Item)</label>
+                            <select id="crop" required>
+                                <option value="" disabled selected>Select crop</option>
+                                <option value="Maize">Maize</option>
+                                <option value="Potatoes">Potatoes</option>
+                                <option value="Rice, paddy">Rice, paddy</option>
+                                <option value="Sorghum">Sorghum</option>
+                                <option value="Soybeans">Soybeans</option>
+                                <option value="Wheat">Wheat</option>
+                                <option value="Cassava">Cassava</option>
+                                <option value="Sweet potatoes">Sweet potatoes</option>
+                                <option value="Yams">Yams</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 2 -->
+                <div class="form-section">
+                    <h2 class="section-label">YEAR & CLIMATE</h2>
+                    <div class="row">
+                        <div class="form-group quarter">
+                            <label for="year">Year</label>
+                            <input type="number" id="year" value="2024" placeholder="2024">
+                        </div>
+                        <div class="form-group quarter">
+                            <label for="temperature">Avg temp (°C)</label>
+                            <input type="number" id="temperature" placeholder="e.g. 16.5" required step="0.1">
+                        </div>
+                        <div class="form-group quarter">
+                            <label for="rainfall">Rainfall (mm/year)</label>
+                            <input type="number" id="rainfall" placeholder="e.g. 1485" required min="0">
+                        </div>
+                        <div class="form-group quarter">
+                            <label for="pesticides">Pesticides (tonnes)</label>
+                            <input type="number" id="pesticides" placeholder="e.g. 500" required min="0">
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-predict">Predict Yield</button>
+            </form>
+
+            <div id="resultSection" class="result-section hidden">
+                <div class="result-card-refined">
+                    <div class="result-left-border"></div>
+                    <div class="result-content">
+                        <span class="result-label">PREDICTED YIELD</span>
+                        <h1 class="result-value" id="yieldResult">-- hg/ha</h1>
+                        <p class="result-desc">Estimated yield per hectare based on your inputs.</p>
+                        <p id="yieldStatus" class="result-status">--</p>
+                        <p id="yieldExplanation" class="result-desc">--</p>
+                    </div>
+                </div>
+
+                <div class="optimization-tips">
+                    <h3><i class="fas fa-lightbulb"></i> Optimization Tips</h3>
+                    <ul id="optimizationList"></ul>
+                </div>
+                </div>
+            </div>
+            </div> <!-- End of prediction-view -->
+
+            <!-- Settings View -->
+            <div id="settings-view" class="view-content" style="display: none;">
+                <div class="view-header">
+                    <h1>Settings</h1>
+                    <p>Customize your experience and manage your farm profile.</p>
+                </div>
+
+                <div class="settings-grid">
+                    <!-- Profile Settings -->
+                    <div class="card settings-card">
+                        <div class="settings-section-header">
+                            <i class="fas fa-user-circle"></i>
+                            <h3>Profile Settings</h3>
+                        </div>
+                        <form id="profileSettingsForm">
+                            <div class="form-group">
+                                <label for="set-name">Full Name</label>
+                                <input type="text" id="set-name" value="Vaishnavi Patil">
+                            </div>
+                            <div class="form-group">
+                                <label for="set-email">Email Address</label>
+                                <input type="email" id="set-email" value="vaishnpatil@farm.com">
+                            </div>
+                            <div class="form-group">
+                                <label for="set-location">Farm Location (State/District)</label>
+                                <input type="text" id="set-location" placeholder="e.g. Nashik, Maharashtra">
+                            </div>
+                            <button type="submit" class="btn-predict small">Update Profile</button>
+                        </form>
+                    </div>
+
+                    <!-- App Preferences -->
+                    <div class="card settings-card">
+                        <div class="settings-section-header">
+                            <i class="fas fa-sliders-h"></i>
+                            <h3>App Preferences</h3>
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <strong>App Language</strong>
+                                <span>Choose your preferred language</span>
+                            </div>
+                            <select class="setting-select" id="appLanguage">
+                                <option value="en">English</option>
+                                <option value="hi">Hindi</option>
+                            </select>
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <strong>Dark Mode</strong>
+                                <span>Toggle app appearance</span>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" checked id="darkModeToggle">
+                                <span class="slider round"></span>
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <strong>Measurement Units</strong>
+                                <span>Metric (°C, mm) or Imperial (°F, in)</span>
+                            </div>
+                            <select class="setting-select" id="unitSystem">
+                                <option value="metric">Metric</option>
+                                <option value="imperial">Imperial</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Notifications -->
+                    <div class="card settings-card">
+                        <div class="settings-section-header">
+                            <i class="fas fa-bell"></i>
+                            <h3>Notifications</h3>
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <strong>Weather Alerts</strong>
+                                <span>Get notified of sudden climate changes</span>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" checked id="weatherAlerts">
+                                <span class="slider round"></span>
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <strong>Yield Reports</strong>
+                                <span>Monthly summaries of your predictions</span>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="yieldReports">
+                                <span class="slider round"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Data & Privacy -->
+                    <div class="card settings-card">
+                        <div class="settings-section-header">
+                            <i class="fas fa-shield-alt"></i>
+                            <h3>Data & Privacy</h3>
+                        </div>
+                        <div class="data-actions">
+                            <button class="data-btn export-btn" onclick="exportData();">
+                                <i class="fas fa-file-export"></i> Export All Data (CSV)
+                            </button>
+                            <button class="data-btn delete-btn" onclick="clearHistory();">
+                                <i class="fas fa-trash-alt"></i> Clear All History
+                            </button>
+                            <button class="data-btn password-btn" onclick="alert('Password reset link sent!');">
+                                <i class="fas fa-key"></i> Change Password
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Help & Feedback -->
+                    <div class="card settings-card">
+                        <div class="settings-section-header">
+                            <i class="fas fa-question-circle"></i>
+                            <h3>Support & Feedback</h3>
+                        </div>
+                        <div class="support-content">
+                            <form id="contactSupportForm" class="support-form">
+                                <div class="form-group">
+                                    <label for="sup-name">Your Name</label>
+                                    <input type="text" id="sup-name" placeholder="Enter your name" required>
+                                </div>
+                                <div class="row">
+                                    <div class="form-group half">
+                                        <label for="sup-email">Email Address</label>
+                                        <input type="email" id="sup-email" placeholder="Enter your email" required>
+                                    </div>
+                                    <div class="form-group half">
+                                        <label for="sup-phone">Phone Number</label>
+                                        <input type="tel" id="sup-phone" placeholder="Enter phone number" required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="sup-message">How can we help you?</label>
+                                    <textarea id="sup-message" rows="2" placeholder="Describe your issue or feedback..." required></textarea>
+                                </div>
+                                <button type="submit" class="btn-predict small">Send Message</button>
+                            </form>
+                            <div class="support-links">
+                                <a href="#" onclick="alert('Privacy Policy updated March 2024');"><i class="fas fa-lock"></i> Privacy Policy</a>
+                                <span class="version-info">v2.1.0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Optimization View -->
+            <div id="optimization-view" class="view-content" style="display: none;">
+                <div class="view-header">
+                    <h1>Crop Optimization</h1>
+                    <p>Get data-driven recommendations to maximize your farm's productivity.</p>
+                </div>
+                
+                <div class="card optimization-input-card">
+                    <form id="optimizationForm">
+                        <div class="row">
+                            <div class="form-group half">
+                                <label for="opt-area">Region / Country</label>
+                                <select id="opt-area" required>
+                                    <option value="" disabled selected>Select region</option>
+                                    <option value="India">India</option>
+                                    <option value="USA">USA</option>
+                                    <option value="Brazil">Brazil</option>
+                                    <option value="Australia">Australia</option>
+                                    <option value="China">China</option>
+                                </select>
+                            </div>
+                            <div class="form-group quarter">
+                                <label for="opt-rainfall">Expected Rainfall (mm/year)</label>
+                                <input type="number" id="opt-rainfall" placeholder="e.g. 1200" required>
+                            </div>
+                            <div class="form-group quarter">
+                                <label for="opt-temp">Average Temp (°C)</label>
+                                <input type="number" id="opt-temp" placeholder="e.g. 25" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-predict">Analyze & Optimize</button>
+                    </form>
+                </div>
+
+                <div id="recommendationResult" class="hidden">
+                    <div class="optimization-results-grid">
+                        <div class="best-crop-card">
+                            <div class="card-badge">RECOMMENDED</div>
+                            <i class="fas fa-crown"></i>
+                            <span class="label">Best Crop for You</span>
+                            <h2 id="recommendedCropName">Maize</h2>
+                            <p id="matchPercentage">95% Match with your climate</p>
+                        </div>
+                        
+                        <div class="optimization-details-grid">
+                            <div class="detail-card">
+                                <i class="fas fa-droplet"></i>
+                                <h3>Water Strategy</h3>
+                                <p id="waterStrategy">Ideal moisture levels detected.</p>
+                            </div>
+                            <div class="detail-card">
+                                <i class="fas fa-temperature-half"></i>
+                                <h3>Temp Resilience</h3>
+                                <p id="tempStrategy">Temperature is optimal for this variety.</p>
+                            </div>
+                            <div class="detail-card">
+                                <i class="fas fa-vial"></i>
+                                <h3>Soil & Nutrients</h3>
+                                <p id="soilStrategy">Recommend nitrogen-rich fertilizers.</p>
+                            </div>
+                            <div class="detail-card">
+                                <i class="fas fa-shield-virus"></i>
+                                <h3>Pest Control</h3>
+                                <p id="pestStrategy">Monitor for common fungal issues.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alternative-crops-section">
+                        <h3><i class="fas fa-list-ul"></i> Other Suitable Options</h3>
+                        <div id="alternativeCropsList" class="alt-crops-grid">
+                            <!-- Alt crops injected here -->
+                        </div>
+                    </div>
+                </div>
+            </div> <!-- End of optimization-view -->
+
+            <!-- Settings View -->
+            <div id="settings-view" class="view-content" style="display: none;">
+                <div class="view-header">
+                    <h1>Settings</h1>
+                    <p>Customize your experience and manage your farm profile.</p>
+                </div>
+
+                <div class="settings-grid">
+                    <!-- Profile Settings -->
+                    <div class="card settings-card">
+                        <div class="settings-section-header">
+                            <i class="fas fa-user-circle"></i>
+                            <h3>Profile Settings</h3>
+                        </div>
+                        <form id="profileSettingsForm">
+                            <div class="form-group">
+                                <label for="set-name">Full Name</label>
+                                <input type="text" id="set-name" value="Vaishnavi Patil">
+                            </div>
+                            <div class="form-group">
+                                <label for="set-email">Email Address</label>
+                                <input type="email" id="set-email" value="vaishnpatil@farm.com">
+                            </div>
+                            <div class="form-group">
+                                <label for="set-location">Farm Location (State/District)</label>
+                                <input type="text" id="set-location" placeholder="e.g. Nashik, Maharashtra">
+                            </div>
+                            <button type="submit" class="btn-predict small">Update Profile</button>
+                        </form>
+                    </div>
+
+                    <!-- App Preferences -->
+                    <div class="card settings-card">
+                        <div class="settings-section-header">
+                            <i class="fas fa-sliders-h"></i>
+                            <h3>App Preferences</h3>
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <strong>App Language</strong>
+                                <span>Choose your preferred language</span>
+                            </div>
+                            <select class="setting-select" id="appLanguage">
+                                <option value="en">English</option>
+                                <option value="hi">Hindi</option>
+                            </select>
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <strong>Dark Mode</strong>
+                                <span>Toggle app appearance</span>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" checked id="darkModeToggle">
+                                <span class="slider round"></span>
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <strong>Measurement Units</strong>
+                                <span>Metric (°C, mm) or Imperial (°F, in)</span>
+                            </div>
+                            <select class="setting-select" id="unitSystem">
+                                <option value="metric">Metric</option>
+                                <option value="imperial">Imperial</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Notifications -->
+                    <div class="card settings-card">
+                        <div class="settings-section-header">
+                            <i class="fas fa-bell"></i>
+                            <h3>Notifications</h3>
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <strong>Weather Alerts</strong>
+                                <span>Get notified of sudden climate changes</span>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" checked id="weatherAlerts">
+                                <span class="slider round"></span>
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <strong>Yield Reports</strong>
+                                <span>Monthly summaries of your predictions</span>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="yieldReports">
+                                <span class="slider round"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Data & Privacy -->
+                    <div class="card settings-card">
+                        <div class="settings-section-header">
+                            <i class="fas fa-shield-alt"></i>
+                            <h3>Data & Privacy</h3>
+                        </div>
+                        <div class="data-actions">
+                            <button class="data-btn export-btn" onclick="exportData();">
+                                <i class="fas fa-file-export"></i> Export All Data (CSV)
+                            </button>
+                            <button class="data-btn delete-btn" onclick="clearHistory();">
+                                <i class="fas fa-trash-alt"></i> Clear All History
+                            </button>
+                            <button class="data-btn password-btn" onclick="alert('Password reset link sent!');">
+                                <i class="fas fa-key"></i> Change Password
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Help & Feedback -->
+                    <div class="card settings-card">
+                        <div class="settings-section-header">
+                            <i class="fas fa-question-circle"></i>
+                            <h3>Support & Feedback</h3>
+                        </div>
+                        <div class="support-content">
+                            <form id="contactSupportForm" class="support-form">
+                                <div class="form-group">
+                                    <label for="sup-name">Your Name</label>
+                                    <input type="text" id="sup-name" placeholder="Enter your name" required>
+                                </div>
+                                <div class="row">
+                                    <div class="form-group half">
+                                        <label for="sup-email">Email Address</label>
+                                        <input type="email" id="sup-email" placeholder="Enter your email" required>
+                                    </div>
+                                    <div class="form-group half">
+                                        <label for="sup-phone">Phone Number</label>
+                                        <input type="tel" id="sup-phone" placeholder="Enter phone number" required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="sup-message">How can we help you?</label>
+                                    <textarea id="sup-message" rows="2" placeholder="Describe your issue or feedback..." required></textarea>
+                                </div>
+                                <button type="submit" class="btn-predict small">Send Message</button>
+                            </form>
+                            <div class="support-links">
+                                <a href="#" onclick="alert('Privacy Policy updated March 2024');"><i class="fas fa-lock"></i> Privacy Policy</a>
+                                <span class="version-info">v2.1.0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div> <!-- End of settings-view -->
+
+            <!-- Reports View -->
+            <div id="reports-view" class="view-content" style="display: none;">
+                <div class="view-header">
+                    <h1>Detailed Reports & Analysis</h1>
+                    <p>Comprehensive overview of your farm's performance and historical data.</p>
+                </div>
+
+                <!-- 1. Yield Summary Row -->
+                <div class="reports-summary-grid">
+                    <div class="report-stat-card">
+                        <span class="report-label">Average Yield</span>
+                        <h2 id="rep-avg-yield">--</h2>
+                        <span class="report-subtext">hg/ha across all crops</span>
+                    </div>
+                    <div class="report-stat-card">
+                        <span class="report-label">Highest Prediction</span>
+                        <h2 id="rep-max-yield">--</h2>
+                        <p id="rep-max-crop">--</p>
+                    </div>
+                    <div class="report-stat-card">
+                        <span class="report-label">Total Predictions</span>
+                        <h2 id="rep-total-pts">--</h2>
+                        <span class="report-subtext">Data points recorded</span>
+                    </div>
+                </div>
+
+                <div class="reports-main-grid">
+                    <!-- 2. Performance & Climate Insights -->
+                    <div class="card report-card">
+                        <div class="report-section-header">
+                            <i class="fas fa-chart-bar"></i>
+                            <h3>Crop Performance Analysis</h3>
+                        </div>
+                        <div class="analysis-list" id="rep-performance-list">
+                            <!-- Performance items injected here -->
+                            <p class="no-data">No data available yet.</p>
+                        </div>
+                    </div>
+
+                    <div class="card report-card">
+                        <div class="report-section-header">
+                            <i class="fas fa-cloud-sun-rain"></i>
+                            <h3>Climate Sensitivity Insights</h3>
+                        </div>
+                        <div class="climate-insights">
+                            <div class="insight-item">
+                                <i class="fas fa-temperature-high"></i>
+                                <div>
+                                    <strong>Temp Sensitivity</strong>
+                                    <p id="rep-temp-sense">Higher temperatures tend to decrease yield for root crops.</p>
+                                </div>
+                            </div>
+                            <div class="insight-item">
+                                <i class="fas fa-droplet"></i>
+                                <div>
+                                    <strong>Rainfall Correlation</strong>
+                                    <p id="rep-rain-sense">Optimal yield observed at 600-900mm annual rainfall.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. Regional Trends -->
+                    <div class="card report-card">
+                        <div class="report-section-header">
+                            <i class="fas fa-map-marked-alt"></i>
+                            <h3>Top Performing Regions</h3>
+                        </div>
+                        <div class="region-list" id="rep-region-list">
+                            <!-- Region list injected here -->
+                            <p class="no-data">No regional data yet.</p>
+                        </div>
+                    </div>
+
+                    <!-- 4. Visual Charts -->
+                    <div class="card report-card chart-card">
+                        <div class="report-section-header">
+                            <i class="fas fa-chart-pie"></i>
+                            <h3>Crop Distribution</h3>
+                        </div>
+                        <div class="report-chart-container">
+                            <canvas id="rep-distribution-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. Export Actions -->
+                <div class="report-actions-bar">
+                    <button class="btn-predict" onclick="window.print();">
+                        <i class="fas fa-print"></i> Print Full Report
+                    </button>
+                    <button class="btn-predict" onclick="exportData();">
+                        <i class="fas fa-file-csv"></i> Download CSV Data
+                    </button>
+                    <button class="btn-predict secondary" onclick="alert('PDF Generation coming soon!');">
+                        <i class="fas fa-file-pdf"></i> Save as PDF
+                    </button>
+                </div>
+            </div> <!-- End of reports-view -->
+        </main>
+    </div> <!-- End of main-app -->
+
+    <script src="script.js"></script>
+</body>
+</html>
+
+\\#frontend: http://127.0.0.1:5500/index.html
+\\#API: http://127.0.0.1:8000
+\\#API health: http://127.0.0.1:8000/health
